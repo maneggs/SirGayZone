@@ -1,10 +1,5 @@
 PRAGMA foreign_keys = ON;
 
--- ============================================================
--- 1. ОЧИСТКА БАЗЫ ДАННЫХ
--- Таблицы удаляются в обратном порядке зависимостей.
--- ============================================================
-
 DROP VIEW IF EXISTS v_client_sessions;
 DROP VIEW IF EXISTS v_computer_status;
 DROP VIEW IF EXISTS v_payments;
@@ -17,10 +12,6 @@ DROP TABLE IF EXISTS tariffs;
 DROP TABLE IF EXISTS computers;
 DROP TABLE IF EXISTS clients;
 
--- ============================================================
--- 2. ТАБЛИЦА КЛИЕНТОВ
--- ============================================================
-
 CREATE TABLE clients (
     client_id INTEGER PRIMARY KEY AUTOINCREMENT,
     first_name TEXT NOT NULL,
@@ -31,10 +22,6 @@ CREATE TABLE clients (
     bonus_points INTEGER NOT NULL DEFAULT 0
         CHECK (bonus_points >= 0)
 );
-
--- ============================================================
--- 3. ТАБЛИЦА КОМПЬЮТЕРОВ
--- ============================================================
 
 CREATE TABLE computers (
     computer_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,20 +34,12 @@ CREATE TABLE computers (
         CHECK (status IN ('Свободен', 'Занят', 'Обслуживание'))
 );
 
--- ============================================================
--- 4. ТАБЛИЦА ТАРИФОВ
--- ============================================================
-
 CREATE TABLE tariffs (
     tariff_id INTEGER PRIMARY KEY AUTOINCREMENT,
     tariff_name TEXT NOT NULL UNIQUE,
     price_per_hour REAL NOT NULL CHECK (price_per_hour > 0),
     description TEXT
 );
-
--- ============================================================
--- 5. ТАБЛИЦА БРОНИРОВАНИЙ
--- ============================================================
 
 CREATE TABLE bookings (
     booking_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,10 +69,6 @@ CREATE TABLE bookings (
     CHECK (end_time > start_time)
 );
 
--- ============================================================
--- 6. ТАБЛИЦА ИГРОВЫХ СЕАНСОВ
--- ============================================================
-
 CREATE TABLE game_sessions (
     session_id INTEGER PRIMARY KEY AUTOINCREMENT,
     booking_id INTEGER NOT NULL UNIQUE,
@@ -116,10 +91,6 @@ CREATE TABLE game_sessions (
         OR session_end >= session_start
     )
 );
-
--- ============================================================
--- 7. ТАБЛИЦА ПЛАТЕЖЕЙ
--- ============================================================
 
 CREATE TABLE payments (
     payment_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -148,10 +119,6 @@ CREATE TABLE payments (
         ON DELETE RESTRICT
 );
 
--- ============================================================
--- 8. ЗАПОЛНЕНИЕ ТАБЛИЦЫ КЛИЕНТОВ
--- ============================================================
-
 INSERT INTO clients
 (first_name, last_name, phone, email, registration_date, bonus_points)
 VALUES
@@ -171,10 +138,6 @@ VALUES
 ('Владислав', 'Лебедев', '+79001110014', 'lebedev@mail.ru', '2026-10-05', 70),
 ('Павел', 'Семёнов', '+79001110015', 'semenov@mail.ru', '2026-10-08', 25);
 
--- ============================================================
--- 9. ЗАПОЛНЕНИЕ ТАБЛИЦЫ КОМПЬЮТЕРОВ
--- ============================================================
-
 INSERT INTO computers
 (computer_number, computer_name, processor, video_card, ram_gb, status)
 VALUES
@@ -187,10 +150,6 @@ VALUES
 (7, 'Predator', 'Intel Core i5-13400F', 'RTX 4060 Ti', 16, 'Обслуживание'),
 (8, 'Nightmare', 'AMD Ryzen 7 5800X', 'RTX 3080', 32, 'Свободен');
 
--- ============================================================
--- 10. ЗАПОЛНЕНИЕ ТАБЛИЦЫ ТАРИФОВ
--- ============================================================
-
 INSERT INTO tariffs
 (tariff_name, price_per_hour, description)
 VALUES
@@ -198,10 +157,6 @@ VALUES
 ('Комфорт', 200, 'Компьютер повышенной производительности'),
 ('VIP', 300, 'Мощный компьютер премиум-класса'),
 ('Ночной', 120, 'Ночной тариф со скидкой');
-
--- ============================================================
--- 11. ЗАПОЛНЕНИЕ ТАБЛИЦЫ БРОНИРОВАНИЙ
--- ============================================================
 
 INSERT INTO bookings
 (client_id, computer_id, booking_date, start_time, end_time, booking_status)
@@ -223,10 +178,6 @@ VALUES
 (15, 1, '2026-11-15', '14:00', '16:00', 'Завершено'),
 (1, 2, '2026-11-20', '18:00', '20:00', 'Подтверждено');
 
--- ============================================================
--- 12. ЗАПОЛНЕНИЕ ТАБЛИЦЫ ИГРОВЫХ СЕАНСОВ
--- ============================================================
-
 INSERT INTO game_sessions
 (booking_id, tariff_id, session_start, session_end, total_hours, total_cost)
 VALUES
@@ -247,12 +198,6 @@ VALUES
 (15, 1, '2026-11-15 14:00', '2026-11-15 16:00', 2, 300),
 (16, 2, '2026-11-20 18:00', NULL, 2, 400);
 
--- NULL в session_end означает, что игровой сеанс ещё не завершён.
-
--- ============================================================
--- 13. ЗАПОЛНЕНИЕ ТАБЛИЦЫ ПЛАТЕЖЕЙ
--- ============================================================
-
 INSERT INTO payments
 (session_id, payment_date, amount, payment_method, payment_status)
 VALUES
@@ -272,10 +217,6 @@ VALUES
 (14, '2026-11-14 12:05', 300, 'Карта', 'Оплачен'),
 (15, '2026-11-15 16:05', 300, 'Онлайн', 'Оплачен');
 
--- ============================================================
--- 14. СОЗДАНИЕ ИНДЕКСОВ
--- ============================================================
-
 CREATE INDEX idx_bookings_client
 ON bookings(client_id);
 
@@ -290,10 +231,6 @@ ON payments(session_id);
 
 CREATE INDEX idx_bookings_date
 ON bookings(booking_date);
-
--- ============================================================
--- 15. ПРОВЕРКА КОЛИЧЕСТВА ЗАПИСЕЙ
--- ============================================================
 
 SELECT 'clients' AS table_name, COUNT(*) AS total FROM clients
 UNION ALL
